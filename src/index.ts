@@ -97,6 +97,8 @@ const main = async () => {
 				throw new Error(`Invalid authentication method: ${method}`);
 		}
 
+		core.setSecret(infisicalToken);
+
 		if (secretName && shouldRecurse) {
 			core.warning("The `recursive` input is ignored when `secret-name` is set");
 		}
