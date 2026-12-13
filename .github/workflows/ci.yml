@@ -9,8 +9,9 @@ on:
         paths-ignore:
             - "README.md"
 
-# No permissions by default. Each job asks only for what it needs, so code run
-# by npm (dependencies, install scripts, build plugins) never holds a write token.
+# No job needs write access. Contributors commit dist/ themselves and CI only
+# checks it, so code run by npm (dependencies, build plugins) never holds a
+# write token.
 permissions: {}
 
 jobs:
@@ -27,6 +28,13 @@ jobs:
                   node-version: 24.x
             - run: npm ci --ignore-scripts
             - run: npm run build
+            - name: Check dist matches the source
+              run: |
+                  if [ -n "$(git status --porcelain -- dist)" ]; then
+                      echo "::error::dist/ does not match the source. Run 'npm ci && npm run build' and commit dist/."
+                      git diff --stat -- dist
+                      exit 1
+                  fi
             - run: npm run format-check
             - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
               with:
@@ -62,27 +70,3 @@ jobs:
               with:
                   name: action.yaml
                   path: .
-
-    package:
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        needs: [test]
-        runs-on: ubuntu-latest
-        # The only job with write access: it runs no npm code, only opens the dist PR.
-        permissions:
-            contents: write
-            pull-requests: write
-        steps:
-            - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-            - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
-              with:
-                  name: dist
-                  path: dist
-            - name: Create Pull Request
-              uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
-              with:
-                  token: ${{ secrets.GITHUB_TOKEN }}
-                  commit-message: Update distribution
-                  title: Update distribution
-                  body: |
-                      - Updates the distribution for changes on `main` by CI
-                  branch: update-distribution
