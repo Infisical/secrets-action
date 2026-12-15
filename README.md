@@ -16,7 +16,7 @@ This GitHub Action enables you to import secrets from Infisical—whether hosted
 - Ensure your runner has network access to AWS STS API endpoints.
 
 ```yaml
-- uses: Infisical/secrets-action@v1.0.9
+- uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
   with:
     method: "aws-iam"
     identity-id: "24be0d94-b43a-41c4-812c-1e8654d9ce1e"
@@ -46,6 +46,8 @@ permissions:
 
 ## Usage
 
+Pin this action to a full commit SHA, as in the examples below, rather than a tag. A tag can be moved to different code; a commit SHA cannot. Keep the version in a comment so Dependabot or Renovate can update it.
+
 With this action, you can use your Infisical secrets in two ways: as environment variables or as a file.
 
 ### As environment variables
@@ -53,7 +55,7 @@ With this action, you can use your Infisical secrets in two ways: as environment
 Secrets are injected as environment variables and can be referenced by subsequent workflow steps.
 
 ```yaml
-- uses: Infisical/secrets-action@v1.0.9
+- uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
   with:
     method: "oidc"
     identity-id: "24be0d94-b43a-41c4-812c-1e8654d9ce1e"
@@ -67,7 +69,7 @@ Secrets are injected as environment variables and can be referenced by subsequen
 Exports secrets to a file in your `GITHUB_WORKSPACE`, useful for applications that read from `.env` files.
 
 ```yaml
-- uses: Infisical/secrets-action@v1.0.9
+- uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
   with:
     method: "oidc"
     identity-id: "24be0d94-b43a-41c4-812c-1e8654d9ce1e"
@@ -83,7 +85,7 @@ Exports secrets to a file in your `GITHUB_WORKSPACE`, useful for applications th
 ```yaml
 steps:
   - name: Checkout code
-    uses: actions/checkout@v4
+    uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 ```
 
 ### A single secret
@@ -91,7 +93,7 @@ steps:
 Set `secret-name` to fetch only one secret instead of every secret in `secret-path`. The secret is exported the same way as above, so it is available as an environment variable (or in the exported file) under its own name.
 
 ```yaml
-- uses: Infisical/secrets-action@v1.0.9
+- uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
   with:
     method: "oidc"
     identity-id: "24be0d94-b43a-41c4-812c-1e8654d9ce1e"
@@ -199,10 +201,10 @@ jobs:
       NODE_EXTRA_CA_CERTS: ./ca-certificate.pem # Path to your CA certificate
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         
       - name: Setup Infisical Secrets
-        uses: Infisical/secrets-action@v1.0.12
+        uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
         with:
           method: "universal"
           domain: "https://<infisical instance url>"  # Your internal Infisical domain
